@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#fff7f2">
+<title>BLOOMI — A softer way to get things done.</title>
+<style>
+:root{--pink:#f3c5d9;--pink-dark:#b95f8c;--lav:#ded0f5;--mint:#d5efdf;--blue:#d8ebfa;--yellow:#f8e8b8;--cream:#fff9f2;--ink:#49384d;--muted:#88788b;--white:#fff;--shadow:0 8px 24px #8f6c8512}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#fff8f4,#fff2f8 55%,#f6f1ff);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);min-height:100vh}
+button,input,textarea{font:inherit}button{cursor:pointer;border:0}
+.app{max-width:760px;margin:auto;padding:18px 16px 100px}
+header{display:flex;align-items:center;justify-content:space-between;padding:8px 2px 18px}
+.brand{font-size:27px;font-weight:850;letter-spacing:1px;color:#bd7197}.brand span{font-size:19px}
+.pill{background:#fff;border:1px solid #f0dfeb;border-radius:99px;padding:8px 12px;color:var(--muted);font-size:12px}
+h1{font-size:27px;margin:8px 0 5px;letter-spacing:-.6px}h2{font-size:20px;margin:0 0 12px}p{color:var(--muted);margin:4px 0 18px;line-height:1.5}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:18px 0}
+.tab{background:#ffffffb8;border:1px solid #f0e4ec;border-radius:15px;padding:10px 3px;color:var(--muted);font-size:12px}
+.tab b{display:block;font-size:19px;margin-bottom:3px}.tab.active{background:#eadcf9;color:#6f4c8c;border-color:#d7c3ef}
+.panel{display:none}.panel.active{display:block}
+.card{background:#ffffffd9;border:1px solid #f3e7ee;border-radius:22px;padding:17px;margin:12px 0;box-shadow:var(--shadow)}
+.row{display:flex;gap:9px;align-items:center}.row input{flex:1;min-width:0}
+input,textarea{width:100%;border:1px solid #eadde8;background:#fffdfd;border-radius:13px;padding:12px;color:var(--ink);outline:none}
+textarea{min-height:125px;resize:vertical}
+.primary{background:#bd86d9;color:white;border-radius:13px;padding:12px 16px;font-weight:700}
+.soft{background:#f7eaf2;color:#9b5e83;border-radius:12px;padding:9px 12px}
+.task{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #f3eaf0}.task:last-child{border:0}
+.task input{width:19px;height:19px;accent-color:#b783d3}.task .done{text-decoration:line-through;color:#b5aab6}.task button{margin-left:auto;background:transparent;color:#b78ba6;font-size:18px}
+.small{font-size:12px;color:var(--muted)}.timer{text-align:center;padding:22px 10px}.time{font-size:58px;font-weight:800;letter-spacing:-2px;color:#9569bb;margin:12px 0}
+.timer-ring{width:220px;height:220px;border:10px solid #e6d9f7;border-top-color:#b98cdb;border-radius:50%;display:grid;place-items:center;margin:18px auto}
+.choices{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}.choice{background:#f5edf9;border-radius:99px;padding:9px 14px;color:#80618f}.choice.selected{background:#b98cdb;color:white}
+.moods{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.mood{background:#fff;border:1px solid #f0e5ee;border-radius:16px;padding:12px 2px;font-size:25px}.mood span{display:block;font-size:10px;color:var(--muted);margin-top:4px}.mood.selected{background:#f4e7fa;border:2px solid #c39bdc}
+.garden{background:linear-gradient(#eaf7f4,#f4f9e9);border-radius:18px;padding:22px;text-align:center;font-size:36px;min-height:125px}.garden .flowers{font-size:30px;letter-spacing:7px}
+footer{text-align:center;color:#a28da1;font-size:11px;margin-top:28px}
+@media(min-width:600px){.app{padding-top:28px}.tab{font-size:14px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand">BLOOMI <span>🌷</span></div><div class="pill">Your space to grow</div></header>
+<section id="today" class="panel active">
+<h1>Hello, sunshine! ☀️</h1><p>A softer way to get things done. One little step at a time.</p>
+<div class="card"><h2>🌱 Today's little goals</h2><div id="taskSummary" class="small">Your next small step can start here.</div></div>
+<div class="card"><h2>📝 Add a little task</h2><div class="row"><input id="taskInput" placeholder="What would you like to do?"><button class="primary" onclick="addTask()">Add</button></div><div id="tasks"></div></div>
+<div class="card"><h2>💗 A gentle reminder</h2><p style="margin:0">You don't have to do everything today. Choose one small thing.</p></div>
+</section>
+<section id="focus" class="panel">
+<h1>Focus time ⏳</h1><p>Choose a little window of time. You can pause whenever you need.</p>
+<div class="card timer"><div class="choices"><button class="choice selected" data-min="15" onclick="setMinutes(15,this)">15 min</button><button class="choice" data-min="25" onclick="setMinutes(25,this)">25 min</button><button class="choice" data-min="45" onclick="setMinutes(45,this)">45 min</button></div><div class="timer-ring"><div><div class="time" id="clock">15:00</div><div class="small" id="timerLabel">A little focus time</div></div></div><div class="row" style="justify-content:center"><button class="primary" id="startBtn" onclick="toggleTimer()">▶ Start</button><button class="soft" onclick="resetTimer()">↺ Reset</button></div><p class="small" id="timerMessage">Breaks are part of progress, too.</p></div>
+</section>
+<section id="dump" class="panel">
+<h1>Brain Dump 📝</h1><p>Put your thoughts here. They don't have to be organised.</p>
+<div class="card"><textarea id="noteInput" placeholder="What's on your mind?"></textarea><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="primary" onclick="saveNote()">Save thought</button></div></div>
+<div class="card"><h2>Your saved thoughts</h2><div id="notes" class="small">Your notes will appear here.</div></div>
+</section>
+<section id="garden" class="panel">
+<h1>Mood Garden 🌼</h1><p>How are you feeling today? Every feeling is welcome.</p>
+<div class="card"><h2>Choose your mood</h2><div class="moods" id="moods">
+<button class="mood" data-mood="Great" onclick="chooseMood(this)">😄<span>Great</span></button><button class="mood" data-mood="Good" onclick="chooseMood(this)">🙂<span>Good</span></button><button class="mood" data-mood="Okay" onclick="chooseMood(this)">😐<span>Okay</span></button><button class="mood" data-mood="Low" onclick="chooseMood(this)">🥺<span>Low</span></button><button class="mood" data-mood="Tired" onclick="chooseMood(this)">😴<span>Tired</span></button>
+</div><p id="moodMessage" class="small" style="text-align:center;margin:14px 0 0">No mood is a wrong mood.</p></div>
+<div class="card"><h2>Your little garden</h2><div class="garden"><div>☀️</div><div class="flowers" id="flowers">🌱 🌱 🌱</div><div class="small">Your garden grows with your check-ins.</div></div><p class="small" id="gardenCount" style="text-align:center;margin:10px 0 0"></p></div>
+</section>
+<nav class="tabs">
+<button class="tab active" onclick="showTab('today',this)"><b>🌷</b>Today</button><button class="tab" onclick="showTab('focus',this)"><b>⏳</b>Focus</button><button class="tab" onclick="showTab('dump',this)"><b>📝</b>Brain Dump</button><button class="tab" onclick="showTab('garden',this)"><b>🌼</b>Garden</button>
+</nav>
+<footer>BLOOMI · Your mind. Your pace. Your bloom.<br>Prototype v1 · Your information stays in this browser on this device.</footer>
+</div>
+<script>
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('bloomi_'+k))??d}catch{return d}};
+const put=(k,v)=>localStorage.setItem('bloomi_'+k,JSON.stringify(v));
+let tasks=get('tasks',[]),notes=get('notes',[]),moods=get('moods',[]);
+function showTab(id,btn){document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));btn.classList.add('active')}
+function renderTasks(){const el=document.getElementById('tasks');el.innerHTML='';if(!tasks.length)el.innerHTML='<div class="small" style="padding:14px 0">No tasks yet. Add one tiny step above 🌱</div>';tasks.forEach((t,i)=>{const row=document.createElement('div');row.className='task';const cb=document.createElement('input');cb.type='checkbox';cb.checked=t.done;cb.onchange=()=>{tasks[i].done=cb.checked;put('tasks',tasks);renderTasks()};const label=document.createElement('span');label.textContent=t.text;label.className=t.done?'done':'';const del=document.createElement('button');del.textContent='×';del.setAttribute('aria-label','Delete task');del.onclick=()=>{tasks.splice(i,1);put('tasks',tasks);renderTasks()};row.append(cb,label,del);el.append(row)});let done=tasks.filter(t=>t.done).length;document.getElementById('taskSummary').textContent=`${done} of ${tasks.length} little steps completed. Every step counts 🌸`}
+function addTask(){const input=document.getElementById('taskInput'),text=input.value.trim();if(!text)return;tasks.unshift({text,done:false});put('tasks',tasks);input.value='';renderTasks()}
+document.getElementById('taskInput').addEventListener('keydown',e=>{if(e.key==='Enter')addTask()});
+function renderNotes(){const el=document.getElementById('notes');el.innerHTML='';if(!notes.length){el.textContent='Your saved thoughts will appear here.';return}notes.forEach((n,i)=>{const box=document.createElement('div');box.className='task';const txt=document.createElement('span');txt.textContent=n;txt.style.whiteSpace='pre-wrap';const del=document.createElement('button');del.textContent='×';del.onclick=()=>{notes.splice(i,1);put('notes',notes);renderNotes()};box.append(txt,del);el.append(box)})}
+function saveNote(){const input=document.getElementById('noteInput'),v=input.value.trim();if(!v)return;notes.unshift(v);put('notes',notes);input.value='';renderNotes()}
+let total=15*60,left=total,interval=null;
+function displayTime(){document.getElementById('clock').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0')}
+function setMinutes(m,btn){if(interval)return;total=m*60;left=total;document.querySelectorAll('.choice').forEach(x=>x.classList.remove('selected'));btn.classList.add('selected');displayTime()}
+function toggleTimer(){const b=document.getElementById('startBtn');if(interval){clearInterval(interval);interval=null;b.textContent='▶ Resume';document.getElementById('timerLabel').textContent='Paused';return}b.textContent='Ⅱ Pause';document.getElementById('timerLabel').textContent='You are doing great';interval=setInterval(()=>{left--;displayTime();if(left<=0){clearInterval(interval);interval=null;b.textContent='▶ Start';document.getElementById('timerLabel').textContent='Session complete!';document.getElementById('timerMessage').textContent='Lovely work. Take a gentle break 🌷';}},1000)}
+function resetTimer(){clearInterval(interval);interval=null;left=total;displayTime();document.getElementById('startBtn').textContent='▶ Start';document.getElementById('timerLabel').textContent='A little focus time'}
+function chooseMood(btn){document.querySelectorAll('.mood').forEach(x=>x.classList.remove('selected'));btn.classList.add('selected');const mood=btn.dataset.mood;const today=new Date().toLocaleDateString();let entry=moods.find(x=>x.date===today);if(entry)entry.mood=mood;else moods.unshift({date:today,mood});put('moods',moods);document.getElementById('moodMessage').textContent='Thanks for checking in. Be gentle with yourself 💗';renderGarden()}
+function renderGarden(){const n=moods.length;document.getElementById('flowers').textContent=n===0?'🌱 🌱 🌱':n<3?'🌱 🌷 🌱':n<7?'🌷 🌼 🌷':'🌸 🌷 🌼 🌸';document.getElementById('gardenCount').textContent=`${n} day${n===1?'':'s'} with a mood check-in. Your garden is growing!`;const today=new Date().toLocaleDateString(),entry=moods.find(x=>x.date===today);if(entry){document.querySelectorAll('.mood').forEach(x=>x.classList.toggle('selected',x.dataset.mood===entry.mood));document.getElementById('moodMessage').textContent='Today you are feeling: '+entry.mood+'. Thanks for checking in 💗'}}
+renderTasks();renderNotes();renderGarden();displayTime();
+</script>
+</body>
+</html>
